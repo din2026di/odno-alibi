@@ -2,7 +2,7 @@
 import {useEffect, useRef, useState} from "react";
 import type {View} from "../lib/types";
 
-type Dialog = ""|"rules"|"join"|"invite"|"leave"|"link";
+type Dialog = ""|"rules"|"join"|"invite"|"leave"|"link"|"archive";
 const get = (key:string, tab=false) => {
   try {return (tab ? sessionStorage : localStorage).getItem("alibi."+key)} catch {return null}
 };
@@ -39,7 +39,7 @@ const endpoint = import.meta.env.VITE_GAME_API || (import.meta.env.DEV
 
 async function request(action:string,data:object):Promise<View> {
   const controller = new AbortController();
-  const id = setTimeout(()=>controller.abort(),9000);
+  const id = setTimeout(()=>controller.abort(),16000);
   try {
     const res = await fetch(endpoint,{credentials:"omit",method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...data}),signal:controller.signal,cache:"no-store"});
     const json = await res.json() as View & {error?:string};
@@ -89,11 +89,14 @@ export function useGame(){
       } else if(Math.abs(Date.now()+ms-end.current)>800) end.current=Date.now()+ms;
     }
     if(last && last.revision===v.revision) return;
+    if(last&&v.stage==="solve"&&last.stage==="solve"&&last.investigation?.seq!==v.investigation?.seq){
+      play(v.investigation?.feedback==="wrong"?"lose":"tick",enabled.current);
+    }
     if(last?.stage!==v.stage || last?.players!==v.players) {
       window.scrollTo(0,0);
-      if(last) play(v.stage==="result"?((v.score??0)>=4?"win":"lose"):"start",enabled.current);
+      if(last) play(v.stage==="result"?((v.score??0)>=4?"win":"lose"):v.stage==="failed"?"lose":v.stage==="proof"||v.stage==="final"?"win":"start",enabled.current);
       if(v.stage!=="lobby")setDialog(d=>d==="leave"?d:"");
-      if(v.stage==="quiz") (document.activeElement as HTMLElement)?.blur?.();
+      if(v.stage==="quiz"||v.stage==="decision"||v.stage==="proof") (document.activeElement as HTMLElement)?.blur?.();
     }
     current.current=v;setView(v);
   }
@@ -104,7 +107,7 @@ export function useGame(){
     const key=token||crypto.randomUUID();
     try {
       const start=Date.now();
-      const v=await request(action,{code:target,token:key});
+      const v=await request(action,{code:target,token:key,mode:"logic"});
       if(session.current!==id) return;
       secret.current=key;
       put("seat."+v.code,key,true);put("seat."+v.code,key);
@@ -146,7 +149,7 @@ export function useGame(){
     lock.current=true;setBusy(true);play("click",enabled.current);
     try {
       const start=Date.now();
-      const val=await request(action,{code:v.code,token:secret.current,round:v.round,...extra});
+      const val=await request(action,{code:v.code,token:secret.current,round:v.round,seq:v.investigation?.seq,...extra});
       if(id!==session.current)return false;
       apply(val,start);
       return true;
@@ -174,7 +177,7 @@ export function useGame(){
         running=false;
         if(!closed&&id===session.current){
           const phase=current.current?.stage;
-          const delay = phase==="plan"?Math.min(700,Math.max(100,end.current-Date.now()+30)):phase==="quiz"&&current.current?.answers.length!==5?2100:1200;
+          const delay = phase==="solve"?900:phase==="plan"?Math.min(700,Math.max(100,end.current-Date.now()+30)):phase==="quiz"&&current.current?.answers.length!==5?2100:1200;
           handle=setTimeout(sync,document.hidden?Math.max(5000,delay):delay);
         }
       }

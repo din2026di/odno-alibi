@@ -1,6 +1,7 @@
 "use client";
 import {useEffect, useRef, useState} from "react";
 import {Check, CircleHelp, Clock3, Copy, DoorOpen, Fingerprint, Hash, Hourglass, Link2, LoaderCircle, LockKeyhole, MessageSquareText, Plus, RotateCcw, Send, Share2, Timer, UsersRound, Volume2, VolumeX, X} from "lucide-react";
+import {Investigation} from "./Investigation";
 import {useGame} from "./useGame";
 import type {View} from "../lib/types";
 
@@ -12,14 +13,14 @@ const num=(n:number)=>String(n).padStart(2,"0");
 const loading=<LoaderCircle className="spin"/>;
 function Photo(){
   return <figure className="photo">
-    <img width="1254" height="1254" fetchPriority="high" src="./photo.webp" alt="Енот и Кот на опознании. Между ними прячется пингвин."/>
+    <img width="920" height="920" fetchPriority="high" src="./photo.webp" alt="Енот и Кот на опознании. Между ними прячется пингвин."/>
     <figcaption>Мы тут ни при чём! <Fingerprint aria-hidden="true"/></figcaption>
   </figure>
 }
 function Header({g}:{g:Controller}) {
   return <header>
     {g.view?<button className="plain" onClick={()=>g.modal("leave")}><DoorOpen/>Выйти</button>:
-      <div className="meta"><span><UsersRound/>2 игрока</span><b/><span><Clock3/>3 мин</span></div>}
+      <div className="meta"><span><UsersRound/>2 игрока</span><b/><span><Clock3/>15–30 мин</span></div>}
     <div className="nav">
       <button className="plain rules" aria-label="Как играть" onClick={()=>g.modal("rules")}><CircleHelp/><span>Как играть</span></button>
       <button className="sound" aria-label={g.sound?"Выключить звук":"Включить звук"} onClick={g.toggle}>{g.sound?<Volume2/>:<VolumeX/>}</button>
@@ -38,7 +39,7 @@ function Cover({g}:{g:Controller}) {
       </h1>
     </div>
     <div className="actions">
-      <p>У вас 30 секунд на сговор. Сможете дать одинаковые показания на допросе?</p>
+      <p>У каждого своя улика. Раскройте дело вместе, а в финале решайте поодиночке.</p>
       <button className="mainBtn" disabled={g.busy} onClick={g.create}>{g.busy?loading:<Plus/>}Создать комнату</button>
       <button className="secondBtn" disabled={g.busy} onClick={()=>{g.setCode("");g.modal("join")}}><Hash/>Войти по коду</button>
     </div>
@@ -50,7 +51,7 @@ function Lobby({v,g}:Props){
   useEffect(()=>{setShare(!!navigator.share)},[]);
   const ready=v.ready[v.me],partner=v.players===2;
   return <main className="centered"><section className="sheet lobby">
-    <div className="tag"><Fingerprint/>Дело № {num(v.round)}</div>
+    <div className="caseMenu"><div className="tag"><Fingerprint/>{v.investigation?"Расследование":"Блиц"}</div>{v.me===0&&v.archive&&<button className="plain" onClick={()=>g.modal("archive")}>Выбрать дело</button>}</div>
     <h1>{v.title}</h1>
     <p>{v.story}</p>
     <div className="seats">
@@ -67,7 +68,7 @@ function Lobby({v,g}:Props){
         {canShare&&<button className="outline" aria-label="Поделиться" onClick={g.share}><Share2/></button>}
       </div>
     </div>
-    <p className="hint">{!partner?"Отправьте ссылку или код второму игроку.":ready?"Сговор начнётся, когда напарник будет готов.":"Когда оба нажмут «Я готов», у вас будет 30 секунд на сговор в чате."}</p>
+    <p className="hint">{!partner?"Отправьте ссылку или код второму игроку.":ready?"Ждём подтверждения напарника.":v.investigation?("Глав в деле — "+v.investigation.total+". На расследование у вас три общие попытки. В конце каждый сделает тайный выбор."):"Когда оба нажмут «Я готов», у вас будет 30 секунд на сговор в чате."}</p>
     <button className="mainBtn" disabled={ready||!partner||g.busy} onClick={()=>g.act("ready")}>{!partner||ready?<><Hourglass/>Ждём напарника</>:<><Check/>Я готов</>}</button>
   </section></main>
 }
@@ -152,14 +153,29 @@ function Modal({g}:{g:Controller}){
   },[]);
   return <dialog ref={ref} aria-labelledby="modalName" onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}>
     <div className="modalInside"><button aria-label="Закрыть" className="close" onClick={close}><X/></button>
-      {g.dialog==="rules"?<>
+      {g.dialog==="archive"?<>
+        <h2 id="modalName">Выбрать дело</h2>
+        <p>Оба игрока увидят выбранную историю. Подтвердите готовность заново.</p>
+        <div className="files">{[...g.view!.archive!,"Блиц · Классическое алиби"].map((name,i)=>{
+          const id=i===g.view!.archive!.length?-1:i;
+          const selected=(g.view!.investigation?.storyId??-1)===id;
+          return <button key={i} disabled={g.busy} aria-pressed={selected} onClick={async()=>{if(selected||await g.act("select",{storyId:id}))close()}}>
+            <span>{id<0?"30с":num(i+1)}</span>{name}{selected&&<Check/>}
+          </button>
+        })}</div>
+      </>:g.dialog==="rules"?<>
         <h2 id="modalName">Как играть</h2>
-        <ol>
+        {g.view&&!g.view.investigation?<ol>
           <li><strong>Соберите дуэт</strong>Создайте комнату, отправьте другу ссылку или код и нажмите «Я готов» на обоих устройствах.</li>
           <li><strong>Сговоритесь за 30 секунд</strong>В чате обсудите три вопроса. Нажмите на вариант, чтобы предложить его напарнику. Запомните слова, порядок кнопок у вас разный.</li>
           <li><strong>Пройдите допрос</strong>Чат закроется. Ответьте по отдельности на пять вопросов. Два из них будут неожиданными.</li>
           <li><strong>Совпадите хотя бы 4 раза</strong>Убедите следователя, что у вас одно алиби!</li>
-        </ol>
+        </ol>:<ol>
+          <li><strong>Войдите вдвоём</strong>Создайте комнату, отправьте другу ссылку или код. Выберите дело и нажмите «Я готов» на обоих устройствах.</li>
+          <li><strong>Сопоставьте улики</strong>У каждого своя часть загадки. Обсудите её в чате или покажите улику напарнику. Обычно партия занимает 15–30 минут. Таймера нет.</li>
+          <li><strong>Проверьте версию</strong>Каждый подтверждает ответ сам. Если версии разошлись, обсудите ещё раз. Один общий неверный ответ стоит одной из трёх попыток на всё дело.</li>
+          <li><strong>Решите втайне</strong>После последней разгадки чат закроется. У каждой истории три концовки. Какую вы увидите, зависит от обоих.</li>
+        </ol>}
         <button className="mainBtn" onClick={close}>Всё понятно</button>
       </>:g.dialog==="leave"?<>
         <h2 id="modalName">Выйти из игры?</h2>
@@ -184,7 +200,7 @@ export default function Game(){
   const g=useGame(),v=g.view;
   return <div className={"app "+(v?v.stage+"Page":"front")}>
     <Header g={g}/>
-    {!v?<Cover g={g}/>:v.stage==="lobby"?<Lobby g={g} v={v}/>:v.stage==="plan"?<Plan g={g} v={v}/>:v.stage==="quiz"?<Quiz g={g} v={v}/>:<Result g={g} v={v}/>}
+    {!v?<Cover g={g}/>:v.stage==="lobby"?<Lobby g={g} v={v}/>:v.investigation?<Investigation key={v.stage+v.round} v={v} g={g}/>:v.stage==="plan"?<Plan g={g} v={v}/>:v.stage==="quiz"?<Quiz g={g} v={v}/>:<Result g={g} v={v}/>}
     {g.dialog&&<Modal key={g.dialog} g={g}/>}
     {(g.toast||g.offline)&&<div className="toast" role="status">{g.toast||"Восстанавливаем соединение…"}</div>}
   </div>

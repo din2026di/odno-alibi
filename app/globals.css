@@ -268,3 +268,133 @@ html:has(dialog[open]){overflow:hidden}
   .photo figcaption{font-size:1.75rem}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.caseMenu,.fileHeader,.evidenceTop,.confirmRow,.privateNote,.stats,.sealed>div,.pledged,.stamp,.evidence strong,.lives,.tip{display:flex;align-items:center;gap:10px}
+.caseMenu,.fileHeader,.evidenceTop,.confirmRow,.sealed>div{justify-content:space-between}
+.caseMenu{margin-top:-10px}
+.caseMenu .plain,.ask,.change{font-size:.94rem;color:var(--teal)}
+.caseMenu .plain{border-bottom:1px dashed var(--teal);min-height:36px}
+.files{display:grid;gap:10px}
+.files button{min-height:54px;border:1.6px solid var(--line);border-radius:8px;justify-content:flex-start;padding:11px 12px;text-align:left}
+.files button span{width:33px;flex-shrink:0;font:700 1.12rem var(--display);opacity:.74}
+.files button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+.files button svg{margin-left:auto}
+.desk{width:min(1040px,100%)}
+.fileHeader{margin-bottom:22px}
+.fileHeader h1,.stamp{font:700 clamp(1.86rem,3.8vw,2.7rem)/1.16 var(--display);text-transform:uppercase}
+.fileHeader small{display:block;color:var(--muted);font-size:.98rem;margin-bottom:8px}
+.lives{color:#71838a;gap:5px}
+.lives svg{width:25px;height:25px}
+.lives .live{fill:#ff6848;color:#ff6848;filter:drop-shadow(0 2px 0 #5c2921)}
+.workspace{display:grid;grid-template-columns:1.53fr 1fr;gap:24px;align-items:start}
+.puzzle{padding:28px 32px;width:100%;min-width:0}
+.puzzle>p{font-size:1.08rem;line-height:1.4}
+.puzzle h2,.sceneCard h2{font-size:1.35rem;margin:20px 0 15px;line-height:1.2}
+.evidence{background:#ffdf91;border-radius:4px;padding:13px 17px 16px;margin:17px 0 0;border-left:4px solid #d88e0b}
+.evidence strong{font-size:.965rem;gap:7px;line-height:1.14}
+.evidenceTop button{min-height:35px;font-size:.89rem;gap:6px;color:#3e381d;text-decoration:underline;text-underline-offset:3px}
+.evidenceTop button:disabled{text-decoration:none;opacity:1;color:#295f50}
+.evidence p,.sceneCard details p{white-space:pre-line;font-size:1.03rem;margin-top:8px;line-height:1.38}
+.secondClue{background:#d3e6cf;border-color:#228978}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.picks button{padding:12px 9px;border-radius:9px;min-height:52px;color:var(--ink);border:1.6px solid #b1a387;background:#fff9eb;overflow-wrap:anywhere;line-height:1.25}
+.picks button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal);opacity:1}
+.picks .crossed{text-decoration:line-through;opacity:.5}
+.confirmRow{margin-top:17px;gap:16px}
+.confirmRow .mainBtn,.change{margin-left:auto;max-width:65%;min-height:51px;font-size:1.02rem}
+.confirmRow .mainBtn:only-child,.change:only-child{width:100%;max-width:100%}
+.puzzle .tip,.feedback,.privateNote,.puzzle .voteWait{margin:11px 0;color:#03524d;font-weight:700;font-size:.94rem;line-height:1.4}
+.feedback{color:#8e321f;background:#ffe4c5;padding:12px;border-radius:8px}
+.puzzle .tip{margin-top:17px}
+.tip svg,.privateNote svg,.pledged svg{flex-shrink:0}
+.puzzle .voteWait{text-align:center;margin-bottom:0}
+.chatDesktop{position:sticky;top:15px;min-width:0}
+.teamwork{height:clamp(390px,58svh,575px);padding:21px}
+.peerStatus{text-align:center;font-size:.9rem;color:var(--muted);margin:13px auto 0}
+.openChat{display:none}
+.sceneCard{width:min(97%,592px);padding:38px}
+.sceneCard .tag{font-size:.9rem;letter-spacing:.045em}
+.sceneCard h1{font-size:clamp(1.9rem,4vw,2.6rem);margin:21px 0 19px}
+.sceneCard p{font-size:1.12rem;line-height:1.53;text-wrap:pretty}
+.sceneCard .mainBtn{margin-top:22px}
+.stamp{margin:28px 0 0;width:fit-content;font-size:1.33rem;padding:6px 12px 8px;transform:rotate(-4deg);color:var(--teal);border:3px double var(--teal);border-radius:5px;letter-spacing:.045em}
+.stamp svg{height:1.25em;width:1.25em}
+.sceneCard details{border-top:1px dashed var(--line);margin:20px 0 0;padding-top:14px}
+.sceneCard summary{cursor:pointer;min-height:32px;font-weight:700;color:var(--teal)}
+.sceneCard details p{font-size:1rem}
+.privateNote{border-block:1.5px dashed var(--line);padding:16px 0;margin:21px 0 16px;color:#8e321f}
+.decisions{grid-template-columns:1fr}
+.pledged{margin-top:21px;color:var(--teal);font-weight:700}
+.sealed{padding:12px 17px;border-radius:6px;background:#ffe2a1;margin-bottom:20px}
+.sealed>div{padding:7px 0}
+.sealed span{text-align:right}
+.sceneCard .epilogue{font-size:1.16rem}
+.stats{color:var(--teal);font-weight:700;font-size:.96rem;margin-top:18px;border-top:1px dashed var(--line);padding-top:18px}
+@media(hover:hover){
+  .picks button:not(:disabled):not([aria-pressed=true]):hover,.files button:not([aria-pressed=true]):hover{background:#ffdf8a;border-color:#805921}
+}
+@media(max-width:850px){
+  .workspace{display:block}
+  .chatDesktop{display:none}
+  .caseCenter{align-items:flex-start;padding:8px 15px 100px}
+  .desk{width:min(100%,580px)}
+  .fileHeader{margin-bottom:16px}
+  .fileHeader small{font-size:.87rem;line-height:1.2}
+  .fileHeader h1{font-size:1.7rem}
+  .lives{gap:3px}
+  .lives svg{width:20px;height:20px}
+  .puzzle{padding:19px 16px 21px}
+  .puzzle>p,.evidence p{font-size:1rem}
+  .evidence{padding:9px 11px 12px;margin-top:14px}
+  .evidenceTop{gap:4px}
+  .evidenceTop button{font-size:.86rem}
+  .evidence strong{font-size:.9rem}
+  .evidence p{margin-top:5px}
+  .puzzle h2,.sceneCard h2{font-size:1.18rem;margin:16px 0 12px}
+  .picks{gap:8px}
+  .picks button{min-height:46px;font-size:.97rem}
+  .confirmRow{gap:10px}
+  .confirmRow .mainBtn,.change{font-size:.98rem;padding:9px;min-height:47px}
+  .confirmRow .plain{font-size:.93rem;gap:5px}
+  .openChat{display:flex;position:fixed;bottom:0;left:0;right:0;width:100%;background:#102e3b;border-top:1px solid #5b787d;box-shadow:0 -4px 16px #08161a55;padding:14px 20px max(16px,env(safe-area-inset-bottom));min-height:62px;justify-content:flex-start;color:var(--gold);z-index:2}
+  .openChat b{border-radius:18px;background:var(--gold);padding:4px 6px;font-size:.8rem;color:var(--ink)}
+  .openChat span{margin-left:auto;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:66%;font-size:.95rem;color:var(--cream);font-weight:400}
+  .chatDrawer .close{color:var(--cream);position:absolute;z-index:1;right:6px;top:4px}
+  .chatDrawer .teamwork{background:#102d38;color:var(--cream);height:min(78dvh,530px);padding:14px}
+  .chatDrawer .chatTitle{margin-right:38px}
+  .sceneCard{width:min(100%,540px);padding:23px 20px}
+  .sceneCard p,.sceneCard .epilogue{font-size:1.03rem}
+  .sceneCard .mainBtn{font-size:1.02rem}
+  .sceneCard .tag{font-size:.82rem}
+  .sceneCard h1{font-size:1.93rem}
+  .stats{font-size:.9rem}
+  .caseMenu .plain{font-size:.9rem}
+  .caseMenu .tag{font-size:.81rem;letter-spacing:.02em;gap:4px}
+  .toast{bottom:74px}
+}
+@media(max-width:390px){
+  .evidenceTop button svg,.caseMenu .tag svg{display:none}
+  .evidenceTop button,.caseMenu .plain{font-size:.82rem}
+  .evidence strong{font-size:.86rem}
+  .caseMenu .tag{font-size:.78rem}
+}
+.combo,.map{margin:12px 0 16px}
+.slots,.keys,.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.slots{background:var(--ink);border-radius:8px;padding:8px;margin-bottom:12px}
+.slots span{display:grid;place-items:center;min-height:44px;background:#1f3b45;color:var(--gold);font-weight:700;border-radius:4px}
+.keys button,.board button{min-height:48px;position:relative;background:#fffcf2;border:1.6px solid #aa9b80;border-radius:8px}
+.keys button:disabled{background:#e5d7b8}
+.keypad .slots{grid-template-columns:repeat(3,minmax(0,1fr));font:700 1.65rem var(--display)}
+.keypad .keys{grid-template-columns:repeat(5,minmax(0,1fr));font-size:1.2rem}
+.undo{display:flex;align-items:center;justify-content:space-between}
+.undo button,.clearTrace{min-height:39px;font-size:.92rem;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.map{padding:14px;background:#ecdfc3;border-radius:8px;text-align:center;font-size:.98rem}
+.board{margin:10px auto 0;max-width:342px}
+.board button[aria-pressed=true]{background:var(--teal);color:white}
+.board b{position:absolute;top:-3px;right:-3px;background:var(--gold);font-size:.77rem;min-width:17px;padding:2px;color:var(--ink);border-radius:10px}
+.proof h1{overflow-wrap:anywhere}
+@media(max-width:850px){
+  .solvePage .caseCenter{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
+  .puzzle button,.puzzle input{scroll-margin-block:85px}
+  .slots span,.frames .keys button{font-size:.93rem}
+  .evidence p{overflow-wrap:anywhere}
+}

@@ -12,7 +12,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "db:local": "wrangler d1 migrations apply DB --local",
     "server": "wrangler dev --local --ip 127.0.0.1 --port 8787",
-    "test": "node tests/game.mjs http://127.0.0.1:8787"
+    "test": "node tests/game.mjs http://127.0.0.1:8787 && node tests/investigations.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.31.0",

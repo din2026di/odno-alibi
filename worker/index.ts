@@ -1,7 +1,9 @@
+import {archive, newMystery, investigate, investigation, type Mystery} from "../lib/logic";
 import cases from "../lib/cases.json";
 import type {Message, Stage, View} from "../lib/types";
 
 type Room = {
+  logic?:Mystery;
   tokens:string[]; round:number; stage:Stage; ready:boolean[]; deck:number[];
   until:number; messages:Message[]; answers:string[][]; ids:number[]; orders:number[][][];
 };
@@ -64,6 +66,8 @@ function state(code:string,r:Room,me:number,revision:number) {
     questions,messages:r.messages,answers:r.answers[me].map((s,i)=>questions[i].options.indexOf(s)),
     otherCount:r.answers[1-me].length,
   };
+  if(r.stage==="lobby")result.archive=archive;
+  if(r.logic)Object.assign(result,investigation(r,me));
   if(r.stage==="result") {
     result.results = questions.map(({q},i)=>({q,picks:[r.answers[0][i],r.answers[1][i]]}));
     result.score = result.results.filter(({picks:[a,b]})=>a===b).length;
@@ -103,6 +107,7 @@ async function handleGame(req:Request, db:D1Database) {
     if(typeof token!=="string"||!/^[-a-zA-Z0-9_]{24,88}$/.test(token)) return error("Откройте игру заново.",403);
     if(action==="create") {
       const room:Room = {tokens:[token],round:1,stage:"lobby",ready:[false,false],deck:[0,...shuffled(cases.length-1).map(i=>i+1)],until:0,messages:[],answers:[[],[]],ids:[],orders:[]};
+      if(body.mode==="logic")room.logic=newMystery();
       for(let t=0;t<6;t++) {
         const newCode = String(100000+random(900000));
         const now = Date.now();
@@ -131,7 +136,16 @@ async function handleGame(req:Request, db:D1Database) {
       if(expired) quiz(r);
       if(!["sync","join"].includes(action) && !(expired && (action==="skip"||action==="chat"))) {
         if(round!==r.round) return error("Уже началось другое дело.",409);
-        if(action==="ready"||action==="again"||action==="skip") {
+        if(action==="select"){
+          if(me!==0||r.stage!=="lobby"||!Number.isInteger(body.storyId)||body.storyId < -1||body.storyId>=archive.length)
+            return error("Дело выбирает создатель комнаты.",403);
+          if(body.storyId===-1) delete r.logic;
+          else r.logic=newMystery(body.storyId);
+          r.ready=[false,false];r.round++;
+        } else if(r.logic){
+          const problem=investigate(r,me,body);
+          if(problem)return error(problem,409);
+        } else if(action==="ready"||action==="again"||action==="skip") {
           const phase = action==="ready"?"lobby":action==="again"?"result":"plan";
           if(r.stage!==phase) return state(code,r,me,row.revision);
           r.ready[me]=true;
